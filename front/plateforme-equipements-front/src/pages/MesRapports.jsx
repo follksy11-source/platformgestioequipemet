@@ -21,7 +21,7 @@ export default function MesRapports() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="page-wide">
       <h1 className="font-display text-3xl text-ink border-b border-line pb-4">Mes rapports</h1>
 
       {loading && (

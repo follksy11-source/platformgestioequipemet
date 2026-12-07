@@ -45,7 +45,7 @@ export default function MesTravaux() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="page-wide">
       <h1 className="font-display text-3xl text-ink border-b border-line pb-4">Mes travaux de recherche</h1>
       <p className="mt-2 text-sm text-ink/60">
         Pour ajouter un nouveau travail, rendez-vous sur la fiche de l'équipement concerné.

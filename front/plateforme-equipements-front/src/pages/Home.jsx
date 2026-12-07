@@ -49,7 +49,7 @@ export default function Home() {
   }));
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-10">
+    <div className="page-wide">
       {/* Bandeau d'intro */}
       <div className="border-b border-line pb-8">
         <span className="font-mono text-xs text-ink/50">

@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, CalendarDays, Newspaper } from "lucide-react";
 import { publicationsApi, mediaUrl } from "../services/api";
 import { TYPE_LABELS, isAppel, formatDate } from "../lib/publications";
 import PublicationCard from "../components/PublicationCard";
 import Spinner from "../components/Spinner";
 
 const FILTERS = [
-  { value: "TOUS", label: "Tout" },
+  { value: "TOUS", label: "Toutes les actualités" },
   { value: "ARTICLE", label: "Articles" },
   { value: "ANNONCE", label: "Annonces" },
 ];
@@ -18,96 +19,69 @@ export default function Actualites() {
   const [filter, setFilter] = useState("TOUS");
 
   useEffect(() => {
-    publicationsApi
-      .getAll()
+    publicationsApi.getAll()
       .then(setPublications)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
-  const items = useMemo(
-    () =>
-      publications
-        .filter((p) => !isAppel(p.type))
-        .filter((p) => filter === "TOUS" || p.type === filter)
-        .sort((a, b) => new Date(b.date) - new Date(a.date)),
-    [publications, filter],
-  );
+  const items = useMemo(() => publications
+    .filter((p) => !isAppel(p.type))
+    .filter((p) => filter === "TOUS" || p.type === filter)
+    .sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0)),
+  [publications, filter]);
 
   const [featured, ...rest] = items;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
-      <div className="border-b border-line pb-4">
-        <h1 className="font-display text-3xl text-ink">Actualités</h1>
-        <p className="mt-1 font-mono text-xs text-ink/50">
-          {items.length} publication(s)
-        </p>
-      </div>
+    <main className="page-wide news-page">
+      <header className="wide-page-heading">
+        <div>
+          <span className="eyebrow">ACTUALITÉS DE LA PLATEFORME</span>
+          <h1>Actualités & annonces</h1>
+          <p>Retrouvez les informations, les annonces et les nouvelles de nos institutions et laboratoires partenaires.</p>
+        </div>
+        <div className="wide-heading-icon"><Newspaper size={22} /></div>
+      </header>
 
-      <div className="mt-4 flex gap-4 text-sm">
-        {FILTERS.map((f) => (
-          <button
-            key={f.value}
-            onClick={() => setFilter(f.value)}
-            className={`font-medium ${filter === f.value ? "text-primary" : "text-ink/50 hover:text-ink"}`}
-          >
-            {f.label}
+      <nav className="news-filters" aria-label="Filtrer les actualités">
+        {FILTERS.map((item) => (
+          <button key={item.value} type="button" onClick={() => setFilter(item.value)}
+            className={filter === item.value ? "news-filter active" : "news-filter"} aria-pressed={filter === item.value}>
+            {item.label}
           </button>
         ))}
-      </div>
+        <span className="news-count">{items.length} publication{items.length > 1 ? "s" : ""}</span>
+      </nav>
 
-      {loading && (
-        <div className="mt-8 flex items-center justify-center gap-2 text-ink/60">
-          <Spinner className="h-5 w-5" />
-          <span className="text-sm">Chargement...</span>
-        </div>
-      )}
-      {error && <p className="mt-8 text-sm text-status-panne">{error}</p>}
+      {loading && <div className="news-loading"><Spinner className="h-5 w-5" /> Chargement des actualités…</div>}
+      {error && <div className="news-message error">{error}</div>}
       {!loading && !error && items.length === 0 && (
-        <p className="mt-8 text-sm text-ink/60">
-          Aucune publication pour le moment.
-        </p>
+        <div className="news-empty"><Newspaper size={30} /><strong>Aucune actualité pour le moment</strong><span>Les nouvelles publications apparaîtront ici.</span></div>
       )}
 
-      {featured && (
-        <Link
-          to={`/publications/${featured.id}`}
-          className="mt-6 grid border border-line bg-paper transition-colors hover:bg-primary/5 sm:grid-cols-2"
-        >
-          <div className="flex h-56 items-center justify-center overflow-hidden bg-line/40 sm:h-auto">
-            {featured.image && (
-              <img
-                src={mediaUrl(featured.image)}
-                alt={featured.titre}
-                className="h-full w-full object-cover"
-              />
-            )}
+      {!loading && !error && featured && (
+        <section className="news-featured">
+          <Link to={`/publications/${featured.id}`} className="news-featured-image">
+            {featured.image ? <img src={mediaUrl(featured.image)} alt={featured.titre} /> : <div className="news-image-placeholder"><Newspaper size={44} /></div>}
+            <span className="news-featured-label">À la une</span>
+          </Link>
+          <div className="news-featured-copy">
+            <span className="news-category">{TYPE_LABELS[featured.type] || featured.type}</span>
+            <h2><Link to={`/publications/${featured.id}`}>{featured.titre}</Link></h2>
+            <p>{featured.contenu || "Découvrez les détails de cette publication."}</p>
+            <div className="news-featured-meta"><CalendarDays size={15} /> {featured.date ? formatDate(featured.date) : "Publication récente"}</div>
+            <Link className="news-read-more" to={`/publications/${featured.id}`}>Lire l'article <ArrowRight size={16} /></Link>
           </div>
-          <div className="flex flex-col justify-center p-6">
-            <span className="font-mono text-[11px] text-primary">
-              À la une · {TYPE_LABELS[featured.type] || featured.type}
-            </span>
-            <h2 className="mt-2 font-display text-2xl text-ink">
-              {featured.titre}
-            </h2>
-            <p className="mt-2 line-clamp-4 text-sm text-ink/70">
-              {featured.contenu}
-            </p>
-            <span className="mt-4 font-mono text-[11px] text-ink/40">
-              {formatDate(featured.date)}
-            </span>
-          </div>
-        </Link>
+        </section>
       )}
 
-      {rest.length > 0 && (
-        <div className="mt-6 grid grid-cols-1 gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
-          {rest.map((p) => (
-            <PublicationCard key={p.id} publication={p} />
-          ))}
-        </div>
+      {!loading && !error && rest.length > 0 && (
+        <section className="news-list-section">
+          <div className="news-section-title"><h2>Dernières publications</h2><span>{rest.length} article{rest.length > 1 ? "s" : ""}</span></div>
+          <div className="news-card-grid">{rest.map((item) => <PublicationCard key={item.id} publication={item} />)}</div>
+        </section>
       )}
-    </div>
+    </main>
   );
 }

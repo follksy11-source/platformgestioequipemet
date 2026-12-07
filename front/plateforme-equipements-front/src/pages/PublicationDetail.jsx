@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { useParams, Link } from "react-router-dom";
+import { ArrowLeft, CalendarDays, Download, FileText, Megaphone, Newspaper } from "lucide-react";
 import { publicationsApi, mediaUrl } from "../services/api";
 import { TYPE_LABELS, isAppel, formatDate } from "../lib/publications";
 import AppelStatutBadge from "../components/AppelStatutBadge";
@@ -15,101 +16,82 @@ export default function PublicationDetail() {
 
   useEffect(() => {
     setLoading(true);
-    publicationsApi
-      .getById(id)
+    setError(null);
+    publicationsApi.getById(id)
       .then(setPublication)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-24 text-ink/60">
-        <Spinner className="h-5 w-5" />
-        <span className="text-sm">Chargement...</span>
-      </div>
-    );
-  }
+  if (loading) return <main className="page-wide detail-loading"><Spinner className="h-5 w-5" /> Chargement de la publication…</main>;
 
   if (error || !publication) {
     return (
-      <div className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <p className="text-sm text-status-panne">
-          {error || "Publication introuvable."}
-        </p>
-        <Link
-          to="/actualites"
-          className="mt-4 inline-block text-sm text-primary"
-        >
-          ← Retour aux actualités
-        </Link>
-      </div>
+      <main className="page-wide detail-error">
+        <p>{error || "Publication introuvable."}</p>
+        <Link to="/actualites"><ArrowLeft size={15} /> Retour aux actualités</Link>
+      </main>
     );
   }
 
   const appel = isAppel(publication.type);
   const pdfUrl = mediaUrl(publication.fichierPdf);
-  console.log("publication:", publication, "pdfUrl:", pdfUrl);
+  const dateLabel = publication.date || publication.createdAt;
+  const paragraphs = (publication.contenu || "").split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
-      <Link
-        to={appel ? "/appels" : "/actualites"}
-        className="text-sm text-ink/60 hover:text-primary"
-      >
-        ← {appel ? "Appels" : "Actualités"}
-      </Link>
+    <main className="page-wide article-page">
+      <Link to={appel ? "/appels" : "/actualites"} className="article-back"><ArrowLeft size={16} /> {appel ? "Tous les appels" : "Toutes les actualités"}</Link>
 
-      {publication.image && (
-        <img
-          src={mediaUrl(publication.image)}
-          alt={publication.titre}
-          className="mt-4 h-72 w-full border border-line object-cover"
-        />
-      )}
-
-      <span className="mt-6 block font-mono text-xs text-primary">
-        {TYPE_LABELS[publication.type] || publication.type}
-      </span>
-      <h1 className="mt-1 font-display text-3xl text-ink">
-        {publication.titre}
-      </h1>
-
-      {appel && publication.dateCloture && (
-        <div className="mt-4 flex items-center justify-between border border-line bg-paper px-4 py-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-ink/50">
-              Date de clôture
-            </p>
-            <p className="font-display text-lg text-ink">
-              {formatDate(publication.dateCloture)}
-            </p>
+      <article className="article-shell">
+        <header className="article-header">
+          <div className="article-kicker">
+            <span className="article-category">{TYPE_LABELS[publication.type] || publication.type}</span>
+            {appel && <span className="article-category-secondary"><Megaphone size={13} /> Appel officiel</span>}
           </div>
-          <AppelStatutBadge dateCloture={publication.dateCloture} />
-        </div>
-      )}
+          <h1>{publication.titre}</h1>
+          <div className="article-meta">
+            <span><CalendarDays size={15} /> {dateLabel ? formatDate(dateLabel) : "Publication récente"}</span>
+            <span><Newspaper size={15} /> Actualité de la plateforme</span>
+          </div>
+        </header>
 
-      <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-ink/80">
-        {publication.contenu}
-      </p>
+        {publication.image && (
+          <figure className="article-cover">
+            <img src={mediaUrl(publication.image)} alt={publication.titre} />
+          </figure>
+        )}
 
-      {pdfUrl && (
-        <div className="mt-8 border-t border-line pt-6">
-          <h2 className="mb-3 font-display text-lg text-ink">
-            Document complet
-          </h2>
-          <Suspense
-            fallback={
-              <div className="flex items-center justify-center gap-2 py-10 text-ink/60">
-                <Spinner className="h-5 w-5" />
-                <span className="text-sm">Chargement du lecteur...</span>
-              </div>
-            }
-          >
-            <PdfViewer url={pdfUrl} name={publication.nomFichierPdf} />
-          </Suspense>
+        {appel && publication.dateCloture && (
+          <section className="article-deadline">
+            <div><span>Date limite de candidature</span><strong>{formatDate(publication.dateCloture)}</strong></div>
+            <AppelStatutBadge dateCloture={publication.dateCloture} />
+          </section>
+        )}
+
+        <div className="article-content">
+          {paragraphs.length > 0 ? paragraphs.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          )) : <p className="article-empty-content">Les informations détaillées de cette publication seront bientôt disponibles.</p>}
         </div>
-      )}
-    </div>
+
+        {pdfUrl && (
+          <section className="article-document">
+            <div className="article-document-heading">
+              <span className="article-document-icon"><FileText size={18} /></span>
+              <div><strong>Document complémentaire</strong><span>Le document est présenté directement dans la continuité de l'article.</span></div>
+              <a href={pdfUrl} target="_blank" rel="noreferrer" className="article-download" aria-label="Télécharger le document"><Download size={16} /><span>Télécharger</span></a>
+            </div>
+            <Suspense fallback={<div className="article-document-loading"><Spinner className="h-5 w-5" /> Préparation du contenu…</div>}>
+              <PdfViewer url={pdfUrl} name={publication.nomFichierPdf} presentation="article" />
+            </Suspense>
+          </section>
+        )}
+
+        <footer className="article-footer">
+          <Link to={appel ? "/appels" : "/actualites"}><ArrowLeft size={15} /> Revenir aux publications</Link>
+        </footer>
+      </article>
+    </main>
   );
 }

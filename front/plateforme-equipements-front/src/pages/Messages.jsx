@@ -99,11 +99,11 @@ export default function Messages() {
   }
 
   if (error) {
-    return <p className="mx-auto max-w-3xl px-6 py-16 text-sm text-status-panne">{error}</p>;
+    return <p className="page-wide text-sm text-status-panne">{error}</p>;
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-4rem)] max-w-5xl">
+    <div className="page-wide flex h-[calc(100vh-4rem)]">
       {/* Liste des conversations */}
       <div className="w-72 shrink-0 overflow-y-auto border-r border-line">
         <h1 className="border-b border-line px-4 py-4 font-display text-xl text-ink">Messages</h1>

@@ -36,7 +36,7 @@ export default function AdminCommentaires() {
   const filtered = filter === "TOUS" ? commentaires : commentaires.filter((c) => c.statut === filter);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="page-wide">
       <h1 className="font-display text-3xl text-ink border-b border-line pb-4">Commentaires</h1>
 
       <div className="mt-4 flex gap-4 text-sm">

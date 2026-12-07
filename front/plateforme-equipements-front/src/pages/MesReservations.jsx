@@ -38,7 +38,7 @@ export default function MesReservations() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="page-wide">
       <div className="border-b border-line pb-4">
         <h1 className="font-display text-3xl text-ink">Mes réservations</h1>
         <p className="mt-1 font-mono text-xs text-ink/50">{reservations.length} réservation(s)</p>

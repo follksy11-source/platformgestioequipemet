@@ -17,7 +17,7 @@ export default function Catalogue() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
+    <div className="page-wide">
       <div className="mb-8 flex items-end justify-between border-b border-line pb-4">
         <div>
           <h1 className="font-display text-3xl text-ink">

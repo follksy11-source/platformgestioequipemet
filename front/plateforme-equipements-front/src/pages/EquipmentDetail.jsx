@@ -51,7 +51,7 @@ export default function EquipmentDetail() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-3xl px-6 py-16 text-center">
+      <div className="page-wide text-center">
         <p className="text-sm text-status-panne">{error}</p>
         <Link
           to="/catalogue"
@@ -64,7 +64,7 @@ export default function EquipmentDetail() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
+    <div className="page-wide">
       <Link to="/catalogue" className="text-sm text-ink/60 hover:text-primary">
         ← Catalogue
       </Link>

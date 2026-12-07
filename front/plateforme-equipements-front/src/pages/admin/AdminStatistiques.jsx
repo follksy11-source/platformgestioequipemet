@@ -105,11 +105,11 @@ export default function AdminStatistiques() {
   }
 
   if (error) {
-    return <p className="mx-auto max-w-3xl px-6 py-16 text-sm text-status-panne">{error}</p>;
+    return <p className="page-wide text-sm text-status-panne">{error}</p>;
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
+    <div className="page-wide">
       <div className="border-b border-line pb-4">
         <h1 className="font-display text-3xl text-ink">Statistiques</h1>
         <p className="mt-1 text-sm text-ink/60">Vue d'ensemble de l'activité de la plateforme</p>

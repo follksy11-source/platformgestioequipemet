@@ -37,7 +37,7 @@ export default function Actualites() {
   const [featured, ...rest] = items;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
+    <div className="page-wide">
       <div className="border-b border-line pb-4">
         <h1 className="font-display text-3xl text-ink">Actualités</h1>
         <p className="mt-1 font-mono text-xs text-ink/50">{items.length} publication(s)</p>

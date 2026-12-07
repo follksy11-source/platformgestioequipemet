@@ -60,7 +60,7 @@ export default function AdminLaboratoires() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
+    <div className="page-wide">
       <div className="flex items-end justify-between border-b border-line pb-4">
         <div>
           <h1 className="font-display text-3xl text-ink">Laboratoires</h1>

@@ -43,7 +43,7 @@ export default function AdminUtilisateurs() {
   const filtered = filter === "TOUS" ? users : users.filter((u) => u.statutCompte === filter);
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
+    <div className="page-wide">
       <div className="border-b border-line pb-4">
         <h1 className="font-display text-3xl text-ink">Utilisateurs</h1>
         <p className="mt-1 font-mono text-xs text-ink/50">{filtered.length} affiché(s)</p>
