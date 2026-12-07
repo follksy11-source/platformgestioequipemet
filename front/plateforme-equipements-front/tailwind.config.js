@@ -4,19 +4,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: "#F6F6F3",
-        ink: "#161B1F",
+        paper: "#F5F8F6",
+        ink: "#1D2924",
         primary: {
-          DEFAULT: "#1D3E4E",
-          dark: "#122A35",
-          light: "#2E5A70",
+          DEFAULT: "#16845B",
+          dark: "#116747",
+          light: "#35A67D",
         },
         status: {
           disponible: "#3F7D63",
           panne: "#B3432B",
           maintenance: "#C97A1A",
         },
-        line: "#D9D8D2",
+        line: "#E5EBE7",
       },
       fontFamily: {
         display: ["Newsreader", "serif"],

@@ -54,6 +54,12 @@ async function request(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
+async function uploadRequest(path, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return requestFormData(path, formData);
+}
+
 async function requestFormData(path, formData, method = "POST") {
   const token = getToken();
 

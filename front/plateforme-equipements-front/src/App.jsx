@@ -1,5 +1,4 @@
 import { Routes, Route } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Catalogue from "./pages/Catalogue";
@@ -33,10 +32,12 @@ import { Navigate } from "react-router-dom";
 import Actualites from "./pages/Actualites";
 import Appels from "./pages/Appels";
 import AdminInstitutions from "./pages/admin/AdminInstitutions";
+import Settings from "./pages/settings/Settings";
+import Footer from "./components/layout/Footer";
 
 export default function App() {
   return (
-    <AuthProvider>
+    <div className="app-shell">
       <Navbar />
       <Routes>
         <Route path="/catalogue" element={<Catalogue />} />
@@ -214,7 +215,6 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/publications/:id" element={<PublicationDetail />} />
         <Route path="/actualites" element={<Actualites />} />
         <Route path="/appels" element={<Appels />} />
         <Route
@@ -222,6 +222,7 @@ export default function App() {
           element={<Navigate to="/actualites" replace />}
         />
         <Route path="/publications/:id" element={<PublicationDetail />} />
+        <Route path="/settings" element={<Settings />} />
         <Route
           path="/admin/institutions"
           element={
@@ -231,6 +232,7 @@ export default function App() {
           }
         />
       </Routes>
-    </AuthProvider>
+      <Footer />
+    </div>
   );
 }
