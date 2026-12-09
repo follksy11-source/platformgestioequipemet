@@ -87,7 +87,7 @@ export default function Navbar() {
           </span>
 
           <span className="brand-copy">
-            <strong>Plateforme Équipements</strong>
+            <strong>EquiLab</strong>
             <small>ANSSN · LaMERE</small>
           </span>
         </Link>

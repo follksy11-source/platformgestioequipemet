@@ -10,7 +10,6 @@ const commentaireRoutes = require("./routes/commentaire.routes");
 const rapportRoutes = require("./routes/rapport.routes");
 const travailRechercheRoutes = require("./routes/travailRecherche.routes");
 const utilisateurRoutes = require("./routes/utilisateur.routes");
-const path = require("path");
 const uploadRoutes = require("./routes/upload.routes");
 const uploadStructureRoutes = require("./routes/uploadStructure.routes");
 const categoryRoutes = require("./routes/category.routes");
@@ -32,7 +31,6 @@ app.get("/", (req, res) => {
         message: "API Plateforme Équipements AIEA opérationnelle 🚀"
     });
 });
-app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 // Routes équipements
 app.use("/api/equipements", equipementRoutes);
 // Routes category
