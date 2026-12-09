@@ -6,6 +6,7 @@ node_modules/
 
 backend/src/generated/
 backend/uploads/
+backend/.env
 
 frontend/dist/
 frontend/build/
