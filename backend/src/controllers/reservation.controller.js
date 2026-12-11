@@ -9,7 +9,7 @@ const createReservation = async (req, res) => {
 
     if (!equipementId || !dateDebut || !dateFin) {
       return res.status(400).json({
-        message: "Équipement, date de début et date de fin sont obligatoires"
+        message: "Équipement, date de début et date de fin sont obligatoires",
       });
     }
 
@@ -18,41 +18,42 @@ const createReservation = async (req, res) => {
 
     if (isNaN(debut.getTime()) || isNaN(fin.getTime())) {
       return res.status(400).json({
-        message: "Les dates fournies sont invalides"
+        message: "Les dates fournies sont invalides",
       });
     }
 
     if (debut >= fin) {
       return res.status(400).json({
-        message: "La date de début doit être antérieure à la date de fin"
+        message: "La date de début doit être antérieure à la date de fin",
       });
     }
 
     // Vérifier que l'équipement existe
     const equipement = await prisma.equipement.findUnique({
       where: {
-        id: Number(equipementId)
+        id: Number(equipementId),
       },
       include: {
         laboratoire: {
           select: {
             id: true,
-            nom: true
-          }
-        }
-      }
+            nom: true,
+          },
+        },
+      },
     });
 
     if (!equipement) {
       return res.status(404).json({
-        message: "Équipement introuvable"
+        message: "Équipement introuvable",
       });
     }
 
     // L'équipement doit être installé et fonctionnel
     if (equipement.disponibilite !== "INSTALLE_FONCTIONNEL") {
       return res.status(400).json({
-        message: "Cet équipement n'est pas actuellement disponible pour une réservation"
+        message:
+          "Cet équipement n'est pas actuellement disponible pour une réservation",
       });
     }
 
@@ -62,17 +63,17 @@ const createReservation = async (req, res) => {
         equipementId: Number(equipementId),
         statut: "ACCEPTEE",
         dateDebut: {
-          lt: fin
+          lt: fin,
         },
         dateFin: {
-          gt: debut
-        }
-      }
+          gt: debut,
+        },
+      },
     });
 
     if (reservationExistante) {
       return res.status(409).json({
-        message: "L'équipement est déjà réservé pendant cette période"
+        message: "L'équipement est déjà réservé pendant cette période",
       });
     }
 
@@ -83,7 +84,7 @@ const createReservation = async (req, res) => {
         dateDebut: debut,
         dateFin: fin,
         motif: motif || null,
-        statut: "EN_ATTENTE"
+        statut: "EN_ATTENTE",
       },
       include: {
         equipement: {
@@ -93,28 +94,26 @@ const createReservation = async (req, res) => {
             laboratoire: {
               select: {
                 id: true,
-                nom: true
-              }
-            }
-          }
-        }
-      }
+                nom: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     return res.status(201).json({
       message: "Demande de réservation créée avec succès",
-      reservation
+      reservation,
     });
-
   } catch (error) {
     console.error("Erreur createReservation :", error);
 
     return res.status(500).json({
-      message: "Erreur interne du serveur"
+      message: "Erreur interne du serveur",
     });
   }
 };
-
 
 /**
  * Récupérer les réservations de l'utilisateur connecté
@@ -123,33 +122,31 @@ const getMesReservations = async (req, res) => {
   try {
     const reservations = await prisma.reservation.findMany({
       where: {
-        utilisateurId: req.user.id
+        utilisateurId: req.user.id,
       },
       include: {
         equipement: {
           include: {
-            laboratoire: true
-          }
-        }
+            laboratoire: true,
+          },
+        },
       },
       orderBy: {
-        dateDebut: "desc"
-      }
+        dateDebut: "desc",
+      },
     });
 
     return res.status(200).json({
-      reservations
+      reservations,
     });
-
   } catch (error) {
     console.error("Erreur getMesReservations :", error);
 
     return res.status(500).json({
-      message: "Erreur interne du serveur"
+      message: "Erreur interne du serveur",
     });
   }
 };
-
 
 /**
  * Récupérer une réservation
@@ -170,22 +167,22 @@ const getReservationById = async (req, res) => {
             laboratoire: {
               select: {
                 id: true,
-                nom: true
-              }
-            }
-          }
+                nom: true,
+              },
+            },
+          },
         },
         equipement: {
           include: {
-            laboratoire: true
-          }
-        }
-      }
+            laboratoire: true,
+          },
+        },
+      },
     });
 
     if (!reservation) {
       return res.status(404).json({
-        message: "Réservation introuvable"
+        message: "Réservation introuvable",
       });
     }
 
@@ -195,19 +192,18 @@ const getReservationById = async (req, res) => {
       reservation.utilisateurId !== req.user.id
     ) {
       return res.status(403).json({
-        message: "Vous n'avez pas accès à cette réservation"
+        message: "Vous n'avez pas accès à cette réservation",
       });
     }
 
     return res.status(200).json({
-      reservation
+      reservation,
     });
-
   } catch (error) {
     console.error("Erreur getReservationById :", error);
 
     return res.status(500).json({
-      message: "Erreur interne du serveur"
+      message: "Erreur interne du serveur",
     });
   }
 };
@@ -228,21 +224,21 @@ const accepterReservation = async (req, res) => {
             id: true,
             nom: true,
             responsableId: true,
-            disponibilite: true
-          }
-        }
-      }
+            disponibilite: true,
+          },
+        },
+      },
     });
 
     if (!reservation) {
       return res.status(404).json({
-        message: "Réservation introuvable"
+        message: "Réservation introuvable",
       });
     }
 
     if (reservation.statut !== "EN_ATTENTE") {
       return res.status(400).json({
-        message: "Cette réservation n'est plus en attente"
+        message: "Cette réservation n'est plus en attente",
       });
     }
 
@@ -252,13 +248,13 @@ const accepterReservation = async (req, res) => {
       reservation.equipement.responsableId !== req.user.id
     ) {
       return res.status(403).json({
-        message: "Vous n'êtes pas autorisé à accepter cette réservation"
+        message: "Vous n'êtes pas autorisé à accepter cette réservation",
       });
     }
 
     if (reservation.equipement.disponibilite !== "INSTALLE_FONCTIONNEL") {
       return res.status(400).json({
-        message: "L'équipement n'est plus disponible pour une réservation"
+        message: "L'équipement n'est plus disponible pour une réservation",
       });
     }
 
@@ -268,27 +264,28 @@ const accepterReservation = async (req, res) => {
         equipementId: reservation.equipementId,
         statut: "ACCEPTEE",
         id: {
-          not: reservation.id
+          not: reservation.id,
         },
         dateDebut: {
-          lt: reservation.dateFin
+          lt: reservation.dateFin,
         },
         dateFin: {
-          gt: reservation.dateDebut
-        }
-      }
+          gt: reservation.dateDebut,
+        },
+      },
     });
 
     if (conflit) {
       return res.status(409).json({
-        message: "Impossible d'accepter cette réservation : l'équipement est déjà réservé pendant cette période"
+        message:
+          "Impossible d'accepter cette réservation : l'équipement est déjà réservé pendant cette période",
       });
     }
 
     const reservationMiseAJour = await prisma.reservation.update({
       where: { id },
       data: {
-        statut: "ACCEPTEE"
+        statut: "ACCEPTEE",
       },
       include: {
         utilisateur: {
@@ -296,32 +293,30 @@ const accepterReservation = async (req, res) => {
             id: true,
             nom: true,
             prenom: true,
-            email: true
-          }
+            email: true,
+          },
         },
         equipement: {
           select: {
             id: true,
-            nom: true
-          }
-        }
-      }
+            nom: true,
+          },
+        },
+      },
     });
 
     return res.status(200).json({
       message: "Réservation acceptée avec succès",
-      reservation: reservationMiseAJour
+      reservation: reservationMiseAJour,
     });
-
   } catch (error) {
     console.error("Erreur accepterReservation :", error);
 
     return res.status(500).json({
-      message: "Erreur interne du serveur"
+      message: "Erreur interne du serveur",
     });
   }
 };
-
 
 /**
  * Refuser une réservation
@@ -336,21 +331,21 @@ const refuserReservation = async (req, res) => {
       include: {
         equipement: {
           select: {
-            responsableId: true
-          }
-        }
-      }
+            responsableId: true,
+          },
+        },
+      },
     });
 
     if (!reservation) {
       return res.status(404).json({
-        message: "Réservation introuvable"
+        message: "Réservation introuvable",
       });
     }
 
     if (reservation.statut !== "EN_ATTENTE") {
       return res.status(400).json({
-        message: "Cette réservation n'est plus en attente"
+        message: "Cette réservation n'est plus en attente",
       });
     }
 
@@ -359,31 +354,29 @@ const refuserReservation = async (req, res) => {
       reservation.equipement.responsableId !== req.user.id
     ) {
       return res.status(403).json({
-        message: "Vous n'êtes pas autorisé à refuser cette réservation"
+        message: "Vous n'êtes pas autorisé à refuser cette réservation",
       });
     }
 
     const reservationMiseAJour = await prisma.reservation.update({
       where: { id },
       data: {
-        statut: "REFUSEE"
-      }
+        statut: "REFUSEE",
+      },
     });
 
     return res.status(200).json({
       message: "Réservation refusée",
-      reservation: reservationMiseAJour
+      reservation: reservationMiseAJour,
     });
-
   } catch (error) {
     console.error("Erreur refuserReservation :", error);
 
     return res.status(500).json({
-      message: "Erreur interne du serveur"
+      message: "Erreur interne du serveur",
     });
   }
 };
-
 
 /**
  * Annuler sa propre réservation
@@ -393,19 +386,19 @@ const annulerReservation = async (req, res) => {
     const id = Number(req.params.id);
 
     const reservation = await prisma.reservation.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!reservation) {
       return res.status(404).json({
-        message: "Réservation introuvable"
+        message: "Réservation introuvable",
       });
     }
 
     // L'utilisateur ne peut annuler que sa propre réservation
     if (reservation.utilisateurId !== req.user.id) {
       return res.status(403).json({
-        message: "Vous ne pouvez annuler que vos propres réservations"
+        message: "Vous ne pouvez annuler que vos propres réservations",
       });
     }
 
@@ -414,27 +407,26 @@ const annulerReservation = async (req, res) => {
       reservation.statut !== "ACCEPTEE"
     ) {
       return res.status(400).json({
-        message: "Cette réservation ne peut plus être annulée"
+        message: "Cette réservation ne peut plus être annulée",
       });
     }
 
     const reservationMiseAJour = await prisma.reservation.update({
       where: { id },
       data: {
-        statut: "ANNULEE"
-      }
+        statut: "ANNULEE",
+      },
     });
 
     return res.status(200).json({
       message: "Réservation annulée avec succès",
-      reservation: reservationMiseAJour
+      reservation: reservationMiseAJour,
     });
-
   } catch (error) {
     console.error("Erreur annulerReservation :", error);
 
     return res.status(500).json({
-      message: "Erreur interne du serveur"
+      message: "Erreur interne du serveur",
     });
   }
 };
@@ -454,8 +446,8 @@ const getReservationsGestion = async (req, res) => {
       // de ses équipements.
       where = {
         equipement: {
-          responsableId: req.user.id
-        }
+          responsableId: req.user.id,
+        },
       };
     }
 
@@ -471,10 +463,10 @@ const getReservationsGestion = async (req, res) => {
             laboratoire: {
               select: {
                 id: true,
-                nom: true
-              }
-            }
-          }
+                nom: true,
+              },
+            },
+          },
         },
         equipement: {
           select: {
@@ -484,26 +476,160 @@ const getReservationsGestion = async (req, res) => {
             laboratoire: {
               select: {
                 id: true,
-                nom: true
-              }
-            }
-          }
-        }
+                nom: true,
+              },
+            },
+          },
+        },
       },
       orderBy: {
-        dateDebut: "asc"
-      }
+        dateDebut: "asc",
+      },
     });
 
     return res.status(200).json({
-      reservations
+      reservations,
     });
-
   } catch (error) {
     console.error("Erreur getReservationsGestion :", error);
 
     return res.status(500).json({
-      message: "Erreur interne du serveur"
+      message: "Erreur interne du serveur",
+    });
+  }
+};
+
+/**
+ * Statistiques des réservations par équipement.
+ * Administrateur : tous les équipements.
+ * Responsable : uniquement ses propres équipements.
+ */
+const getStatistiquesReservations = async (req, res) => {
+  try {
+    const whereEquipement =
+      req.user.role === "ADMINISTRATEUR" ? {} : { responsableId: req.user.id };
+
+    // Tous les équipements concernés, même ceux sans réservation
+    const equipements = await prisma.equipement.findMany({
+      where: whereEquipement,
+      select: {
+        id: true,
+        nom: true,
+        disponibilite: true,
+        laboratoire: {
+          select: {
+            id: true,
+            nom: true,
+          },
+        },
+      },
+      orderBy: {
+        nom: "asc",
+      },
+    });
+
+    const equipementIds = equipements.map((e) => e.id);
+
+    if (equipementIds.length === 0) {
+      return res.status(200).json({
+        statistiques: [],
+        resume: {
+          totalReservations: 0,
+          totalUtilisateurs: 0,
+          totalEquipements: 0,
+        },
+      });
+    }
+
+    // Nombre de réservations par équipement et par statut
+    const reservationsParStatut = await prisma.reservation.groupBy({
+      by: ["equipementId", "statut"],
+      where: {
+        equipementId: { in: equipementIds },
+      },
+      _count: {
+        _all: true,
+      },
+    });
+
+    // Couples équipement / utilisateur pour compter les utilisateurs distincts
+    const utilisateursDistincts = await prisma.reservation.findMany({
+      where: {
+        equipementId: { in: equipementIds },
+      },
+      select: {
+        equipementId: true,
+        utilisateurId: true,
+      },
+      distinct: ["equipementId", "utilisateurId"],
+    });
+
+    const statistiques = equipements.map((equipement) => {
+      const lignesStatut = reservationsParStatut.filter(
+        (r) => r.equipementId === equipement.id,
+      );
+
+      const parStatut = {
+        EN_ATTENTE: 0,
+        ACCEPTEE: 0,
+        REFUSEE: 0,
+        ANNULEE: 0,
+        TERMINEE: 0,
+      };
+
+      let totalReservations = 0;
+
+      for (const ligne of lignesStatut) {
+        const nombre = ligne._count._all;
+
+        parStatut[ligne.statut] = nombre;
+        totalReservations += nombre;
+      }
+
+      const totalUtilisateurs = utilisateursDistincts.filter(
+        (u) => u.equipementId === equipement.id,
+      ).length;
+
+      return {
+        equipement: {
+          id: equipement.id,
+          nom: equipement.nom,
+          disponibilite: equipement.disponibilite,
+          laboratoire: equipement.laboratoire,
+        },
+        totalReservations,
+        totalUtilisateurs,
+        parStatut,
+      };
+    });
+
+    const resume = statistiques.reduce(
+      (acc, item) => {
+        acc.totalReservations += item.totalReservations;
+        acc.totalUtilisateurs += item.totalUtilisateurs;
+        return acc;
+      },
+      {
+        totalReservations: 0,
+        totalUtilisateurs: 0,
+        totalEquipements: equipements.length,
+      },
+    );
+
+    // Le nombre global d'utilisateurs doit être distinct sur tous les équipements
+    resume.totalUtilisateurs = new Set(
+      utilisateursDistincts.map((u) => u.utilisateurId),
+    ).size;
+
+    return res.status(200).json({
+      statistiques,
+      resume,
+    });
+  } catch (error) {
+    console.error("Erreur getStatistiquesReservations :", error);
+
+    return res.status(500).json({
+      message: "Impossible de récupérer les statistiques des réservations",
     });
   }
 };
@@ -513,7 +639,8 @@ module.exports = {
   getMesReservations,
   getReservationById,
   getReservationsGestion,
+  getStatistiquesReservations,
   accepterReservation,
   refuserReservation,
-  annulerReservation
+  annulerReservation,
 };

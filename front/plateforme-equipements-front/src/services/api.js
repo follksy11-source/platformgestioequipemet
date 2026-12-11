@@ -79,6 +79,7 @@ export const authApi = {
     request("/auth/register", { method: "POST", body: JSON.stringify(data) }),
   login: (data) =>
     request("/auth/login", { method: "POST", body: JSON.stringify(data) }),
+  me: () => request("/auth/me"),
 };
 
 export const equipementsApi = {
@@ -154,6 +155,7 @@ export const reservationsApi = {
     request(`/reservations/${id}/annuler`, {
       method: "PATCH",
     }),
+  statistiques: () => request("/reservations/gestion/statistiques"),
 };
 
 export const messagesApi = {

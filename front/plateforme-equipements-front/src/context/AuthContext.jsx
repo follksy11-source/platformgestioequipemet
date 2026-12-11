@@ -9,7 +9,6 @@ import { authApi, AUTH_EXPIRED_EVENT } from "../services/api";
 
 const AuthContext = createContext(null);
 
-// Lit l'expiration (en ms) dans le JWT. Le payload est du JSON encodé en base64, pas besoin de librairie.
 function getTokenExpiry(token) {
   try {
     const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
@@ -35,65 +34,109 @@ export function AuthProvider({ children }) {
     clearSession();
   }, [clearSession]);
 
-  // 1. Au chargement : on restaure la session SEULEMENT si le token n'est pas expiré
+  // Restaurer la session et actualiser le profil depuis le backend
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const stored = localStorage.getItem("user");
+    let active = true;
 
-    if (token && stored && stored !== "undefined") {
+    const restoreSession = async () => {
+      const token = localStorage.getItem("token");
+      const stored = localStorage.getItem("user");
+
+      if (!token || !stored || stored === "undefined") {
+        if (token || stored) clearSession();
+        if (active) setLoading(false);
+        return;
+      }
+
       const exp = getTokenExpiry(token);
+
       if (exp && exp <= Date.now()) {
         expireSession();
-      } else {
-        try {
-          setUser(JSON.parse(stored));
-        } catch {
-          clearSession();
-        }
+        if (active) setLoading(false);
+        return;
       }
-    } else if (token || stored) {
-      clearSession(); // état incohérent : l'un sans l'autre
-    }
-    setLoading(false);
+
+      let storedUser;
+
+      try {
+        storedUser = JSON.parse(stored);
+      } catch {
+        clearSession();
+        if (active) setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await authApi.me();
+
+        if (!active) return;
+
+        const utilisateur = response.utilisateur;
+
+        localStorage.setItem("user", JSON.stringify(utilisateur));
+        setUser(utilisateur);
+      } catch (error) {
+        // Si le serveur est temporairement indisponible,
+        // conserver le profil local tant que le token existe.
+        if (active && localStorage.getItem("token")) {
+          setUser(storedUser);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    restoreSession();
+
+    return () => {
+      active = false;
+    };
   }, [clearSession, expireSession]);
 
-  // 2. En cours d'utilisation : api.js signale un 401 (il a déjà vidé le localStorage)
+  // Déconnexion lorsqu'une requête signale un token expiré
   useEffect(() => {
     const onExpired = () => setUser(null);
+
     window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
-    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
+
+    return () => {
+      window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    };
   }, []);
 
-  // 3. Déconnexion automatique à l'heure exacte d'expiration
+  // Déconnexion automatique à l'expiration du JWT
   useEffect(() => {
     if (!user) return;
+
     const exp = getTokenExpiry(localStorage.getItem("token") || "");
     if (!exp) return;
+
     const delay = exp - Date.now();
+
     if (delay <= 0) {
       expireSession();
       return;
     }
-    const timer = setTimeout(expireSession, Math.min(delay, 2147483647)); // limite de setTimeout
+
+    const timer = setTimeout(expireSession, Math.min(delay, 2147483647));
+
     return () => clearTimeout(timer);
   }, [user, expireSession]);
 
   async function login(credentials) {
     const { token, utilisateur } = await authApi.login(credentials);
+
     sessionStorage.removeItem("session_expired");
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(utilisateur));
     setUser(utilisateur);
+
     return utilisateur;
   }
 
   async function register(data) {
-    const { token, utilisateur } = await authApi.register(data);
-    sessionStorage.removeItem("session_expired");
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(utilisateur));
-    setUser(utilisateur);
-    return utilisateur;
+    const response = await authApi.register(data);
+    return response;
   }
 
   function logout() {
@@ -109,6 +152,10 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth doit être utilisé dans un AuthProvider");
+
+  if (!ctx) {
+    throw new Error("useAuth doit être utilisé dans un AuthProvider");
+  }
+
   return ctx;
 }

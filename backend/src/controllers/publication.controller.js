@@ -1,21 +1,17 @@
 const prisma = require("../lib/prisma");
+const { uploadToStorage, deleteFromStorage } = require("../lib/storage");
 const fs = require("fs/promises");
 const path = require("path");
 
 // Créer une publication
 
 const createPublication = async (req, res) => {
+  let imageUrl = null;
+  let pdfUrl = null;
+
   try {
     const { type, titre, contenu, statut, dateCloture } = req.body;
-
-    // L'utilisateur connecté doit être fourni par le middleware JWT
     const auteurId = req.user.id;
-
-    if (!auteurId) {
-      return res.status(401).json({
-        message: "Utilisateur non authentifié.",
-      });
-    }
 
     if (!type || !titre || !contenu) {
       return res.status(400).json({
@@ -23,29 +19,27 @@ const createPublication = async (req, res) => {
       });
     }
 
-    const imageFile = getUploadedFile(req, "image");
-    const pdfFile = getUploadedFile(req, "pdf");
-
-    // Si une image a été envoyée
-    const image = req.file
-      ? `/uploads/images/publications/${req.file.filename}`
-      : null;
-
     let cloture = null;
 
     if (dateCloture) {
       cloture = new Date(dateCloture);
 
       if (Number.isNaN(cloture.getTime())) {
-        await Promise.all([
-          removeUploadedFile(imageFile && getImagePath(imageFile.filename)),
-          removeUploadedFile(pdfFile && getPdfPath(pdfFile.filename)),
-        ]);
-
         return res.status(400).json({
           message: "La date de clôture est invalide.",
         });
       }
+    }
+
+    const imageFile = req.files?.image?.[0];
+    const pdfFile = req.files?.pdf?.[0];
+
+    if (imageFile) {
+      imageUrl = await uploadToStorage(imageFile, "images/publications");
+    }
+
+    if (pdfFile) {
+      pdfUrl = await uploadToStorage(pdfFile, "pdfs/publications");
     }
 
     const publication = await prisma.publication.create({
@@ -55,8 +49,8 @@ const createPublication = async (req, res) => {
         contenu,
         statut: statut || "BROUILLON",
         auteurId,
-        image: imageFile ? getImagePath(imageFile.filename) : null,
-        fichierPdf: pdfFile ? getPdfPath(pdfFile.filename) : null,
+        image: imageUrl,
+        fichierPdf: pdfUrl,
         nomFichierPdf: pdfFile ? pdfFile.originalname : null,
         dateCloture: cloture,
       },
@@ -67,6 +61,14 @@ const createPublication = async (req, res) => {
       publication,
     });
   } catch (error) {
+    if (imageUrl) {
+      await deleteFromStorage(imageUrl).catch(console.error);
+    }
+
+    if (pdfUrl) {
+      await deleteFromStorage(pdfUrl).catch(console.error);
+    }
+
     console.error("Erreur createPublication :", error);
 
     return res.status(500).json({
@@ -433,5 +435,5 @@ module.exports = {
   depublierPublication,
   deletePublication,
   deletePublicationImage,
-  deletePublicationPdf
+  deletePublicationPdf,
 };

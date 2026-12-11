@@ -10,7 +10,8 @@ const {
   getReservationsGestion,
   accepterReservation,
   refuserReservation,
-  annulerReservation
+  annulerReservation,
+  getStatistiquesReservations
 } = require("../controllers/reservation.controller");
 
 const router = express.Router();
@@ -35,6 +36,10 @@ router.get(
 router.get(
   "/gestion",
   getReservationsGestion
+);
+router.get(
+  "/gestion/statistiques",
+  getStatistiquesReservations
 );
 
 // Voir une réservation

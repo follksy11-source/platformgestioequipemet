@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import {
@@ -17,6 +16,7 @@ const ROLE_LINKS = {
     { to: "/admin", label: "Administration", icon: LayoutDashboard },
     { to: "/admin/commentaires", label: "Commentaires" },
     { to: "/admin/rapports", label: "Rapports" },
+    { to: "/gestion-reservations", label: "Gestion des réservations" },
   ],
 
   RESPONSABLE_EQUIPEMENT: [
@@ -30,8 +30,7 @@ const ROLE_LINKS = {
   ],
 };
 
-const linkClass = ({ isActive }) =>
-  `nav-link${isActive ? " active" : ""}`;
+const linkClass = ({ isActive }) => `nav-link${isActive ? " active" : ""}`;
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -41,17 +40,12 @@ export default function Navbar() {
 
   const actionsRef = useRef(null);
 
-  const roleLinks = user
-    ? ROLE_LINKS[user.role] || []
-    : [];
+  const roleLinks = user ? ROLE_LINKS[user.role] || [] : [];
 
   // Fermer le dropdown au clic extérieur ou avec Échap
   useEffect(() => {
     const closeOnOutside = (event) => {
-      if (
-        actionsRef.current &&
-        !actionsRef.current.contains(event.target)
-      ) {
+      if (actionsRef.current && !actionsRef.current.contains(event.target)) {
         setActionsOpen(false);
       }
     };
@@ -79,7 +73,6 @@ export default function Navbar() {
   return (
     <header className="site-header">
       <div className="navbar-inner">
-
         {/* Logo */}
         <Link to="/" className="brand" onClick={closeMenus}>
           <span className="brand-mark">
@@ -108,14 +101,9 @@ export default function Navbar() {
           className={`main-nav${menuOpen ? " is-open" : ""}`}
           aria-label="Navigation principale"
         >
-
           {/* Liens toujours visibles */}
           <div className="nav-primary-links">
-            <NavLink
-              to="/catalogue"
-              className={linkClass}
-              onClick={closeMenus}
-            >
+            <NavLink to="/catalogue" className={linkClass} onClick={closeMenus}>
               Catalogue
             </NavLink>
 
@@ -127,11 +115,7 @@ export default function Navbar() {
               Actualités
             </NavLink>
 
-            <NavLink
-              to="/appels"
-              className={linkClass}
-              onClick={closeMenus}
-            >
+            <NavLink to="/appels" className={linkClass} onClick={closeMenus}>
               Appels
             </NavLink>
           </div>
@@ -140,14 +124,10 @@ export default function Navbar() {
           <div className="nav-actions-wrap" ref={actionsRef}>
             <button
               type="button"
-              className={`nav-actions-trigger${
-                actionsOpen ? " is-open" : ""
-              }`}
+              className={`nav-actions-trigger${actionsOpen ? " is-open" : ""}`}
               aria-haspopup="true"
               aria-expanded={actionsOpen}
-              onClick={() =>
-                setActionsOpen((value) => !value)
-              }
+              onClick={() => setActionsOpen((value) => !value)}
             >
               {user ? "Mon espace" : "Plus"}
 
@@ -159,7 +139,6 @@ export default function Navbar() {
 
             {actionsOpen && (
               <div className="nav-actions-menu" role="menu">
-
                 {/* Informations utilisateur */}
                 {user && (
                   <>
@@ -174,9 +153,7 @@ export default function Navbar() {
                         <strong>
                           {user.prenom || user.nom || "Mon compte"}
                         </strong>
-                        <small>
-                          {user.role?.replaceAll("_", " ")}
-                        </small>
+                        <small>{user.role?.replaceAll("_", " ")}</small>
                       </span>
                     </div>
 
@@ -252,11 +229,7 @@ export default function Navbar() {
 
           {/* Connexion */}
           {!user && (
-            <Link
-              to="/login"
-              className="nav-login"
-              onClick={closeMenus}
-            >
+            <Link to="/login" className="nav-login" onClick={closeMenus}>
               Se connecter
             </Link>
           )}
