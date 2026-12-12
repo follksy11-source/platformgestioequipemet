@@ -10,19 +10,10 @@ import TravauxSection from "../components/TravauxSection";
 import Model3DViewer from "../components/Model3DViewer";
 import DisponibiliteCalendar from "../components/DisponibiliteCalendar";
 
+import { mediaUrl } from "../services/api";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
-
-const getMediaUrl = (path) => {
-  if (!path) return null;
-
-  if (/^https?:\/\//i.test(path)) {
-    return path;
-  }
-
-  return `${API_ORIGIN}/${path.replace(/^\/+/, "")}`;
-};
 
 export default function EquipmentDetail() {
   const { id } = useParams();
@@ -68,7 +59,7 @@ export default function EquipmentDetail() {
       <Link to="/catalogue" className="text-sm text-ink/60 hover:text-primary">
         ← Catalogue
       </Link>
-      { console.log("photo:", equipement.photo)}
+      {console.log("photo:", equipement.photo)}
       <div className="mt-4 flex items-start justify-between gap-4 border-b border-line pb-6">
         <div>
           <span className="font-mono text-xs text-ink/40">
@@ -105,7 +96,7 @@ export default function EquipmentDetail() {
 
       {equipement.modele3D && (
         <Model3DViewer
-          glbUrl={getMediaUrl(equipement.modele3D)}
+          glbUrl={mediaUrl(equipement.modele3D)}
           className="mt-6 h-96"
         />
       )}

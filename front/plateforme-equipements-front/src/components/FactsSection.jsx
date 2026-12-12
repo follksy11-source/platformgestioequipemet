@@ -2,8 +2,7 @@ import { useState, useEffect } from "react";
 import { factsApi } from "../services/api";
 import Model3DViewer from "./Model3DViewer";
 import Spinner from "./Spinner";
-
-const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/api$/, "");
+import { mediaUrl } from "../services/api";
 
 export default function FactsSection() {
   const [facts, setFacts] = useState([]);
@@ -39,7 +38,7 @@ export default function FactsSection() {
         {fact.modele3D ? (
           <Model3DViewer
             key={fact.id}
-            glbUrl={`${API_ORIGIN}${fact.modele3D}`}
+            glbUrl={mediaUrl(fact.modele3D)}
             className="h-80 border border-line"
           />
         ) : fact.imageCouverture ? (
@@ -56,10 +55,14 @@ export default function FactsSection() {
 
         <div className="flex flex-col justify-center">
           {fact.categorie && (
-            <span className="font-mono text-[11px] text-primary">{fact.categorie.nom}</span>
+            <span className="font-mono text-[11px] text-primary">
+              {fact.categorie.nom}
+            </span>
           )}
           <h3 className="mt-1 font-display text-lg text-ink">{fact.titre}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink/70">{fact.contenu}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink/70">
+            {fact.contenu}
+          </p>
 
           {facts.length > 1 && (
             <div className="mt-6 flex gap-2">

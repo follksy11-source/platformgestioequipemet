@@ -2,8 +2,7 @@ import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useEquipments } from "../hooks/useEquipments";
 import StatusBadge from "../components/StatusBadge";
-import { API_ORIGIN } from "../lib/config";
-
+import { mediaUrl } from "../services/api";
 export default function Catalogue() {
   const { equipements, loading, error } = useEquipments();
   const [search, setSearch] = useState("");
@@ -57,7 +56,7 @@ export default function Catalogue() {
           >
             {eq.photo && (
               <img
-                src={`${API_ORIGIN}${eq.photo}`}
+                src={mediaUrl(eq.photo)}
                 alt={eq.nom}
                 className="h-32 w-full object-cover"
               />
