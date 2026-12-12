@@ -26,7 +26,11 @@ const getEquipements = async (req, res) => {
   try {
     const equipements = await prisma.equipement.findMany({
       include: {
-        laboratoire: true,
+        laboratoire: {
+          include: {
+            institution: true,
+          },
+        },
         responsable: true,
         parametres: {
           include: {

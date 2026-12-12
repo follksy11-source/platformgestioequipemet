@@ -1,5 +1,37 @@
 const prisma = require("../lib/prisma");
 
+const parseCoordinates = (latitude, longitude) => {
+  const lat =
+    latitude === undefined || latitude === null || latitude === ""
+      ? null
+      : Number(latitude);
+
+  const lng =
+    longitude === undefined || longitude === null || longitude === ""
+      ? null
+      : Number(longitude);
+
+  if ((lat === null) !== (lng === null)) {
+    throw new Error(
+      "La latitude et la longitude doivent être renseignées ensemble.",
+    );
+  }
+
+  if (
+    lat !== null &&
+    (!Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180)
+  ) {
+    throw new Error("Les coordonnées GPS sont invalides.");
+  }
+
+  return { latitude: lat, longitude: lng };
+};
+
 // GET /api/institutions
 const getInstitutions = async (req, res) => {
   try {
@@ -83,6 +115,17 @@ const createInstitution = async (req, res) => {
     const nom = req.body.nom?.trim();
     const adresse = req.body.adresse?.trim() || null;
 
+    let coordinates;
+
+    try {
+      coordinates = parseCoordinates(req.body.latitude, req.body.longitude);
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     if (!nom) {
       return res.status(400).json({
         success: false,
@@ -94,6 +137,7 @@ const createInstitution = async (req, res) => {
       data: {
         nom,
         adresse,
+        ...coordinates,
       },
     });
 
@@ -141,6 +185,23 @@ const updateInstitution = async (req, res) => {
 
     if (req.body.adresse !== undefined) {
       data.adresse = req.body.adresse?.trim() || null;
+    }
+
+    if (req.body.latitude !== undefined || req.body.longitude !== undefined) {
+      try {
+        const coordinates = parseCoordinates(
+          req.body.latitude,
+          req.body.longitude,
+        );
+
+        data.latitude = coordinates.latitude;
+        data.longitude = coordinates.longitude;
+      } catch (error) {
+        return res.status(400).json({
+          success: false,
+          message: error.message,
+        });
+      }
     }
 
     if (Object.keys(data).length === 0) {

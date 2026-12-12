@@ -79,7 +79,7 @@ export default function PublicationDetail() {
           <section className="article-document">
             <div className="article-document-heading">
               <span className="article-document-icon"><FileText size={18} /></span>
-              <div><strong>Document complémentaire</strong><span>Le document est présenté directement dans la continuité de l'article.</span></div>
+              <div><strong>Document</strong></div>
               <a href={pdfUrl} target="_blank" rel="noreferrer" className="article-download" aria-label="Télécharger le document"><Download size={16} /><span>Télécharger</span></a>
             </div>
             <Suspense fallback={<div className="article-document-loading"><Spinner className="h-5 w-5" /> Préparation du contenu…</div>}>

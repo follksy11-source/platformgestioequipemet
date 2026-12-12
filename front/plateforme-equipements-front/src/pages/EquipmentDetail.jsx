@@ -9,6 +9,7 @@ import RapportForm from "../components/RapportForm";
 import TravauxSection from "../components/TravauxSection";
 import Model3DViewer from "../components/Model3DViewer";
 import DisponibiliteCalendar from "../components/DisponibiliteCalendar";
+import EquipmentLocationMap from "../components/EquipmentLocationMap";
 
 import { mediaUrl } from "../services/api";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
@@ -99,6 +100,10 @@ export default function EquipmentDetail() {
           glbUrl={mediaUrl(equipement.modele3D)}
           className="mt-6 h-96"
         />
+      )}
+
+      {equipement.laboratoire && (
+        <EquipmentLocationMap laboratoire={equipement.laboratoire} />
       )}
 
       <div className="mt-6">

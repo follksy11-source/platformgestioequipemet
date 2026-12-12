@@ -1,5 +1,37 @@
 const prisma = require("../lib/prisma");
 
+const parseCoordinates = (latitude, longitude) => {
+  const lat =
+    latitude === undefined || latitude === null || latitude === ""
+      ? null
+      : Number(latitude);
+
+  const lng =
+    longitude === undefined || longitude === null || longitude === ""
+      ? null
+      : Number(longitude);
+
+  if ((lat === null) !== (lng === null)) {
+    throw new Error(
+      "La latitude et la longitude doivent être renseignées ensemble.",
+    );
+  }
+
+  if (
+    lat !== null &&
+    (!Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180)
+  ) {
+    throw new Error("Les coordonnées GPS sont invalides.");
+  }
+
+  return { latitude: lat, longitude: lng };
+};
+
 // =========================================================
 // GET /api/laboratoires
 // Liste des laboratoires
@@ -128,7 +160,20 @@ const createLaboratoire = async (req, res) => {
       nom,
       description,
       institutionId,
+      localisation,
+      latitude,
+      longitude,
     } = req.body;
+
+    let coordinates;
+
+    try {
+      coordinates = parseCoordinates(latitude, longitude);
+    } catch (error) {
+      return res.status(400).json({
+        message: error.message,
+      });
+    }
 
     if (!nom) {
       return res.status(400).json({
@@ -176,6 +221,8 @@ const createLaboratoire = async (req, res) => {
 
         // Création par administrateur :
         // le laboratoire est directement validé
+        localisation: localisation?.trim() || null,
+        ...coordinates,
         statut: "VALIDE",
       },
 
@@ -215,6 +262,9 @@ const updateLaboratoire = async (req, res) => {
       nom,
       description,
       institutionId,
+      localisation,
+      latitude,
+      longitude,
     } = req.body;
 
     const laboratoireExistant = await prisma.laboratoire.findUnique({
@@ -262,6 +312,18 @@ const updateLaboratoire = async (req, res) => {
       }
     }
 
+    let coordinates;
+
+    if (latitude !== undefined || longitude !== undefined) {
+      try {
+        coordinates = parseCoordinates(latitude, longitude);
+      } catch (error) {
+        return res.status(400).json({
+          message: error.message,
+        });
+      }
+    }
+
     const laboratoire = await prisma.laboratoire.update({
       where: {
         id,
@@ -273,10 +335,13 @@ const updateLaboratoire = async (req, res) => {
 
         ...(institutionId !== undefined && {
           institutionId:
-            institutionId === null
-              ? null
-              : parseInt(institutionId),
+            institutionId === null ? null : parseInt(institutionId),
         }),
+        ...(localisation !== undefined && {
+          localisation: localisation?.trim() || null,
+        }),
+
+        ...(coordinates && coordinates),
       },
 
       include: {
@@ -329,10 +394,7 @@ const deleteLaboratoire = async (req, res) => {
 
     // On évite de supprimer un laboratoire
     // qui contient encore des données importantes.
-    if (
-      laboratoire.membres.length > 0 ||
-      laboratoire.equipements.length > 0
-    ) {
+    if (laboratoire.membres.length > 0 || laboratoire.equipements.length > 0) {
       return res.status(409).json({
         message:
           "Impossible de supprimer ce laboratoire car il contient encore des membres ou des équipements",
@@ -560,86 +622,85 @@ const getEquipementsLaboratoire = async (req, res) => {
   }
 };
 
- // =========================================================
- // GET /api/laboratoires/:id/reservations
- // Réservations des équipements d'un laboratoire
- // =========================================================
- const getReservationsLaboratoire = async (req, res) => {
-   try {
-     const id = parseInt(req.params.id);
+// =========================================================
+// GET /api/laboratoires/:id/reservations
+// Réservations des équipements d'un laboratoire
+// =========================================================
+const getReservationsLaboratoire = async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
 
-     if (isNaN(id)) {
-       return res.status(400).json({
-         success: false,
-         message: "ID du laboratoire invalide",
-       });
-     }
+    if (isNaN(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "ID du laboratoire invalide",
+      });
+    }
 
-     const laboratoire = await prisma.laboratoire.findUnique({
-       where: {
-         id,
-       },
-       select: {
-         id: true,
-         nom: true,
-         statut: true,
-       },
-     });
+    const laboratoire = await prisma.laboratoire.findUnique({
+      where: {
+        id,
+      },
+      select: {
+        id: true,
+        nom: true,
+        statut: true,
+      },
+    });
 
-     if (!laboratoire) {
-       return res.status(404).json({
-         success: false,
-         message: "Laboratoire introuvable",
-       });
-     }
+    if (!laboratoire) {
+      return res.status(404).json({
+        success: false,
+        message: "Laboratoire introuvable",
+      });
+    }
 
-     const reservations = await prisma.reservation.findMany({
-       where: {
-         equipement: {
-           laboratoireId: id,
-         },
-       },
-       include: {
-         equipement: {
-           select: {
-             id: true,
-             nom: true,
-             disponibilite: true,
-           },
-         },
-         utilisateur: {
-           select: {
-             id: true,
-             nom: true,
-             prenom: true,
-             email: true,
-             telephone: true,
-           },
-         },
-       },
-       orderBy: {
-         dateDebut: "asc",
-       },
-     });
+    const reservations = await prisma.reservation.findMany({
+      where: {
+        equipement: {
+          laboratoireId: id,
+        },
+      },
+      include: {
+        equipement: {
+          select: {
+            id: true,
+            nom: true,
+            disponibilite: true,
+          },
+        },
+        utilisateur: {
+          select: {
+            id: true,
+            nom: true,
+            prenom: true,
+            email: true,
+            telephone: true,
+          },
+        },
+      },
+      orderBy: {
+        dateDebut: "asc",
+      },
+    });
 
-     return res.status(200).json({
-       success: true,
-       data: {
-         laboratoire,
-         reservations,
-         total: reservations.length,
-       },
-     });
-   } catch (error) {
-     console.error("Erreur getReservationsLaboratoire:", error);
+    return res.status(200).json({
+      success: true,
+      data: {
+        laboratoire,
+        reservations,
+        total: reservations.length,
+      },
+    });
+  } catch (error) {
+    console.error("Erreur getReservationsLaboratoire:", error);
 
-     return res.status(500).json({
-       success: false,
-       message:
-         "Erreur lors de la récupération des réservations du laboratoire",
-     });
-   }
- };
+    return res.status(500).json({
+      success: false,
+      message: "Erreur lors de la récupération des réservations du laboratoire",
+    });
+  }
+};
 
 module.exports = {
   getLaboratoires,
@@ -650,5 +711,5 @@ module.exports = {
   deleteLaboratoire,
   validerLaboratoire,
   getEquipementsLaboratoire,
-  getReservationsLaboratoire
+  getReservationsLaboratoire,
 };

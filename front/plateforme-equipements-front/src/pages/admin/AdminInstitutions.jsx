@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
 import { institutionsApi } from "../../services/api";
 import Spinner from "../../components/Spinner";
+import LocationPicker from "../../components/LocationPicker";
 
 function InstitutionForm({ initial, onSubmit, onCancel }) {
   const [form, setForm] = useState({
     nom: initial?.nom || "",
     adresse: initial?.adresse || "",
+    latitude: initial?.latitude ?? "",
+    longitude: initial?.longitude ?? "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -19,7 +22,11 @@ function InstitutionForm({ initial, onSubmit, onCancel }) {
     setError(null);
     setLoading(true);
     try {
-      await onSubmit(form);
+      await onSubmit({
+        ...form,
+        latitude: form.latitude === "" ? null : Number(form.latitude),
+        longitude: form.longitude === "" ? null : Number(form.longitude),
+      });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,6 +63,17 @@ function InstitutionForm({ initial, onSubmit, onCancel }) {
           className="border border-line bg-paper px-3 py-2 text-sm focus:border-primary focus:outline-none"
         />
       </label>
+      <LocationPicker
+        latitude={form.latitude}
+        longitude={form.longitude}
+        onChange={(coords) =>
+          setForm((prev) => ({
+            ...prev,
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          }))
+        }
+      />
 
       {error && <p className="text-sm text-status-panne">{error}</p>}
 

@@ -97,10 +97,12 @@ enum StatutFact {
 // ======================================================
 
 model Institution {
-  id      Int     @id @default(autoincrement())
-  nom     String
-  adresse String?
-  image   String?
+  id        Int     @id @default(autoincrement())
+  nom       String
+  adresse   String?
+  latitude  Float?
+  longitude Float?
+  image     String?
 
   laboratoires Laboratoire[]
 
@@ -120,6 +122,8 @@ model Laboratoire {
   description  String?
   image        String?
   localisation String?
+  latitude     Float?
+  longitude    Float?
   statut       StatutLaboratoire @default(EN_ATTENTE)
 
   // Institution facultative
